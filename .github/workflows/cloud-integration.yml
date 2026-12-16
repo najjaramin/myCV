@@ -1,0 +1,89 @@
+name: Cloud Integration - Floci
+
+on:
+  push:
+    branches: ["main", "ci/**"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cloud-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: portfolio_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d portfolio_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      floci:
+        image: floci/floci@sha256:a1e100040c3930a17ac3cf475a26688bd9c11b87ddfed37a3064259312338687
+        ports:
+          - 4566:4566
+
+    env:
+      DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/portfolio_test
+      PORT: 4000
+      AWS_ENDPOINT_URL: http://localhost:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      SQS_QUEUE_URL: http://localhost:4566/000000000000/portfolio-notifications
+
+    defaults:
+      run:
+        working-directory: api
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Database migrations
+        run: npx prisma migrate deploy
+
+      - name: Initialize Floci SQS
+        run: node floci-init.js
+
+      - name: Cloud integration test
+        run: |
+          node server.js > /tmp/api.log 2>&1 &
+          API_PID=$!
+
+          trap 'kill "$API_PID" 2>/dev/null || true; cat /tmp/api.log' EXIT
+
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4000/api/health; then
+              break
+            fi
+            sleep 2
+          done
+
+          curl -fsS http://127.0.0.1:4000/api/health
+          node cloud.integration.js

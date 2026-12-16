@@ -5,6 +5,7 @@ const rateLimit = require('express-rate-limit');
 const { z } = require('zod');
 const { PrismaClient } = require('@prisma/client');
 const { PrismaPg } = require('@prisma/adapter-pg');
+const { sendContactNotification } = require('./sqs');
 
 const app = express();
 
@@ -58,11 +59,25 @@ app.post('/api/contact', contactLimiter, async (req, res, next) => {
         message: validatedData.message,
       },
     });
-    res.status(201).json({
-      success: true,
-      message: "Message envoyé et enregistré dans la base de données !",
-      id: newMessage.id
-    });
+let notificationQueued = false;
+
+try {
+    const notification = await sendContactNotification(newMessage);
+    notificationQueued = Boolean(notification?.MessageId);
+
+    if (notificationQueued) {
+        console.log("Notification SQS envoyée :", notification.MessageId);
+    }
+} catch (sqsError) {
+    console.error("Échec notification SQS :", sqsError.name);
+}
+
+res.status(201).json({
+    success: true,
+    message: "Message envoyé et enregistré dans la base de données !",
+    id: newMessage.id,
+    notificationQueued
+});
   } catch (err) {
     if (err.name === 'ZodError' || err instanceof z.ZodError) {
       const errors = err.issues || err.errors || [];

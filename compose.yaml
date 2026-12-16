@@ -1,4 +1,18 @@
 services:
+  floci:
+    image: floci/floci:latest
+    container_name: portfolio-floci
+    ports:
+      - "127.0.0.1:4568:4566"
+    environment:
+      FLOCI_BASE_URL: http://floci:4566
+      FLOCI_STORAGE_MODE: persistent
+      FLOCI_STORAGE_PERSISTENT_PATH: /data
+    volumes:
+      - floci_data:/data
+    networks:
+      - portfolio-network
+
   api:
     build: ./api
     image: devsecops-api:1.0
@@ -6,11 +20,19 @@ services:
     ports:
       - "4000:4000"
     environment:
-      DATABASE_URL: "postgresql://amin:amin_password@db:5432/portfolio?schema=public"
+      DATABASE_URL: "postgresql://amin:${PORTFOLIO_DB_PASSWORD:?Mot de passe requis}@db:5432/portfolio?schema=public"
       PORT: 4000
+      AWS_ENDPOINT_URL: http://floci:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      SQS_QUEUE_URL: http://floci:4566/000000000000/portfolio-notifications
+    command: ["sh", "-c", "node floci-init.js && exec node server.js"]
     depends_on:
       db:
-        condition: service_healthy # Attend que Postgres soit prêt
+        condition: service_healthy
+      floci:
+        condition: service_healthy
     networks:
       - portfolio-network
 
@@ -19,7 +41,7 @@ services:
     container_name: portfolio-db
     environment:
       POSTGRES_USER: amin
-      POSTGRES_PASSWORD: amin_password
+      POSTGRES_PASSWORD: "${PORTFOLIO_DB_PASSWORD:?Mot de passe requis}"
       POSTGRES_DB: portfolio
     ports:
       - "5432:5432"
@@ -47,7 +69,8 @@ services:
       - portfolio-network
 
 volumes:
-  postgres_data: # Volume persistant pour ne pas perdre les données
+  postgres_data:
+  floci_data:
 
 networks:
   portfolio-network:
