@@ -1,0 +1,7 @@
+NAME                                          AGE   STATUS   CAPABILITIES   READY
+secretstore.external-secrets.io/floci-store   1s    Valid    ReadWrite      True
+secretstore.external-secrets.io/vault-store   12m   Valid    ReadWrite      True
+
+NAME                                                          STORETYPE     STORE         REFRESH INTERVAL   STATUS         READY   LAST SYNC
+externalsecret.external-secrets.io/portfolio-api-external     SecretStore   vault-store   30s                SecretSynced   True    20s
+externalsecret.external-secrets.io/portfolio-floci-external   SecretStore   floci-store   30s                SecretSynced   True    0s

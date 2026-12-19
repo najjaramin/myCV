@@ -1,0 +1,9 @@
+targetNamespaces: "security-demo"
+
+operator:
+  scanJobsConcurrentLimit: 1
+  scanJobTimeout: 20m
+  infraAssessmentScannerEnabled: false
+
+trivy:
+  slow: true

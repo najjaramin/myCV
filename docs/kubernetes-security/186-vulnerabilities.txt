@@ -1,0 +1,2 @@
+NAMESPACE       NAME                                        REPOSITORY      TAG           SCANNER   AGE
+security-demo   replicaset-security-demo-6868c54949-nginx   library/nginx   1.28-alpine   Trivy     2m50s

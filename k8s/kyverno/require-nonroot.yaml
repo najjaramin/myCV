@@ -1,0 +1,34 @@
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedValidatingPolicy
+metadata:
+  name: require-nonroot
+  namespace: kyverno-demo
+spec:
+  validationActions:
+    - Deny
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  autogen:
+    podControllers:
+      controllers:
+        - deployments
+        - statefulsets
+        - daemonsets
+        - jobs
+        - cronjobs
+  variables:
+    - name: podNonRoot
+      expression: object.spec.?securityContext.?runAsNonRoot.orValue(false)
+  validations:
+    - expression: >-
+        object.spec.containers.all(c,
+          c.?securityContext.?runAsNonRoot.orValue(variables.podNonRoot)
+        ) &&
+        object.spec.?initContainers.orValue([]).all(c,
+          c.?securityContext.?runAsNonRoot.orValue(variables.podNonRoot)
+        )
+      message: "Securite : runAsNonRoot doit etre true."

@@ -1,0 +1,31 @@
+apiVersion: policies.kyverno.io/v1
+kind: NamespacedValidatingPolicy
+metadata:
+  name: disallow-privileged
+  namespace: kyverno-demo
+spec:
+  validationActions:
+    - Deny
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  autogen:
+    podControllers:
+      controllers:
+        - deployments
+        - statefulsets
+        - daemonsets
+        - jobs
+        - cronjobs
+  validations:
+    - expression: >-
+        object.spec.containers.all(c,
+          c.?securityContext.?privileged.orValue(false) == false
+        ) &&
+        object.spec.?initContainers.orValue([]).all(c,
+          c.?securityContext.?privileged.orValue(false) == false
+        )
+      message: "Securite : les conteneurs privilegies sont interdits."

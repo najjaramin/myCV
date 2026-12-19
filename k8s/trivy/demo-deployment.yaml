@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: security-demo
+  name: security-demo
+  namespace: security-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: security-demo
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: security-demo
+    spec:
+      containers:
+      - image: nginx:1.28-alpine
+        name: nginx
+        resources: {}
+status: {}

@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: portfolio-sealed-demo
+  namespace: devsecops-portfolio
+spec:
+  encryptedData:
+    DEMO_TOKEN: AgCwyusHCnNDVs1cnozjhOeyfAX4qkJTiUvDL/kriDPx24r0ZnmfOzjn3hmDrFlpjSm7OH0PqKiIbVQQnfpxSAoA1K221Vb8lt/RBLLbaXHR8B3q6gZ55xVYY4wOntC60BtMnhO4fQMoqwZRO582c3bikdeXvA7JppnKsLTBeBthm2Bu2fWvPLmkO+aYhGGCguUqJsO0UA/M1kUTI64C4UJ90Jd+E6ayqyeYhAj4PNgfX6wvD9m8+Bg948GjB0nZkG9lCwWWfZLm11H0SZ//KMhA+/upTXvkHriRvOD/3/fTxGhBNWdeuzGm30+TUjL71w7fpKkEp2dJtnNvROaurkp89ubaOUS3Lj/Spg4WlfhSgcGTNTSzuy90f+u2M/Vh4+Rg2/zjKqcPGx/sgj0PDrVQ5fQ+/HHeNVJzPgVkNbk/kJXkt9aPfdMIByr9BiZ6ZODCLSM6orEoDSkEOn84qUmUP39PLA0PyVYXbilWHnn8oTdvU0hZg0UH8XzLrW66TKeDpUniFkuK/3re8ieZDe4dW7INGdKBfShErfLy2Jt6xjWZddli3szWeZubYxxV6SaVMDfDoDHzQKtig09xCXvrwr7hS8vXvUkPp3JhR0x91KY9lJn2Vt9n3SkD13PE6u4EAqca1PhuvvjzQekyAE/JNR1gU48rv1ZbuKDuRPvl856qzowIdTO/fmFzkPuwuIgjDK/yVHhlD6a1fgkV+3M+8xp9rKqgG9ke6A0P+gcFcux+FKKLZWpzZvwZfu63l5tv6WRM5Fyk856TJnfjNOQr
+  template:
+    metadata:
+      name: portfolio-sealed-demo
+      namespace: devsecops-portfolio

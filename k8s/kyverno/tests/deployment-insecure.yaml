@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: insecure-app
+  namespace: kyverno-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: insecure-app
+  template:
+    metadata:
+      labels:
+        app: insecure-app
+    spec:
+      securityContext:
+        runAsNonRoot: false
+      containers:
+        - name: nginx
+          image: nginx:latest
+          securityContext:
+            privileged: true

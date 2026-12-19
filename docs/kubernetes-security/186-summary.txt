@@ -1,0 +1,2 @@
+NAME                                        CRITICAL   HIGH   MEDIUM   LOW
+replicaset-security-demo-6868c54949-nginx   4          29     20       2

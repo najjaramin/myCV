@@ -224,7 +224,7 @@ return (
           Feel free to connect and exchange ideas.
         </p>
         <div className="actions">
-          <a className="btn primary" href="mailto:YOUR_EMAIL@example.com">
+          <a className="btn primary" href="mailto:aminnajjar3@gmail.com">
             Send me an email ↗
           </a>
           <a
@@ -237,7 +237,7 @@ return (
           </a>
         </div>
         <p className="email-note">
-          Replace YOUR_EMAIL@example.com with your real email before publishing.
+          Replace aminnajjar3@gmail.com with your real email before publishing.
         </p>
       </section>
 

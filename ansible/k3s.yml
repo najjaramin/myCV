@@ -1,0 +1,7 @@
+---
+- name: Installation automatique de Kubernetes K3s
+  hosts: all
+  become: true
+
+  roles:
+    - k3s

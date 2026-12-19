@@ -1298,3 +1298,39 @@ in-toto : Framework utilisé pour formater les attestations de provenance (c'est
 21.4 Blocage des images non signées (Étapes 104-105)
 Le workflow vérifie la signature avant tout déploiement. Si l'image n'est pas signée (simulation d'attaque), le pipeline échoue avec l'erreur Error: no signatures found.
 Cela empêche une attaque de type "Supply Chain" (injection d'une image malveillante dans le registre).
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
+## Advanced Kubernetes Security
+
+### External Secrets
+
+- HashiCorp Vault stores application secrets.
+- External Secrets Operator synchronizes Vault and Floci secrets.
+- Kubernetes Secrets inject credentials into the application.
+- Sealed Secrets encrypts secrets for Git version control.
+- Secret rotation was verified without exposing secret values.
+
+| Solution | Purpose |
+|---|---|
+| Kubernetes Secret | Native application secret injection |
+| Vault + ESO | Centralized secret management and synchronization |
+| Sealed Secrets | Encrypted secrets stored in Git |
+
+### Continuous Security
+
+- Trivy Operator generates vulnerability reports.
+- Trivy CLI scans Kubernetes manifests and cluster configuration.
+- Falco detects runtime events using modern eBPF.
+
+### Reproduction
+
+
+### Security evidence
+
+- [Floci synchronization](docs/kubernetes-security/182-floci.txt)
+- [Sealed Secrets](docs/kubernetes-security/183-sealed-secrets.txt)
+- [Secret rotation](docs/kubernetes-security/184-rotation.txt)
+- [Vulnerability reports](docs/kubernetes-security/186-vulnerabilities.txt)
+- [Manifest scanning](docs/kubernetes-security/187-manifests.txt)
+- [Cluster scanning](docs/kubernetes-security/187-cluster.txt)
+- [Falco runtime alert](docs/kubernetes-security/189-falco-alert.txt)
+

@@ -1,0 +1,4 @@
+Rotation Vault : OK
+Synchronisation Kubernetes : OK
+Nouvelle valeur recue par API : OK
+200 {"status":"OK","message":"API Portfolio fonctionne correctement"}

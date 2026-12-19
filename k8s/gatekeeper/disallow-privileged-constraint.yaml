@@ -1,0 +1,12 @@
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sDisallowPrivileged
+metadata:
+  name: disallow-privileged-containers
+spec:
+  enforcementAction: deny
+  match:
+    namespaces:
+      - gatekeeper-demo
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]

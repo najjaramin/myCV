@@ -1,0 +1,30 @@
+---
+- name: Configuration automatique de la VM Kubernetes
+  hosts: all
+  become: true
+
+  pre_tasks:
+    - name: Installer Docker
+      ansible.builtin.apt:
+        name: docker.io
+        state: present
+        update_cache: true
+        lock_timeout: 300
+
+    - name: Demarrer Docker
+      ansible.builtin.systemd:
+        name: docker
+        enabled: true
+        state: started
+
+    - name: Verifier Docker
+      ansible.builtin.command: docker --version
+      register: docker_version
+      changed_when: false
+
+    - name: Afficher la version Docker
+      ansible.builtin.debug:
+        var: docker_version.stdout
+
+  roles:
+    - k3s

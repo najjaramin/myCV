@@ -1,0 +1,23 @@
+driver:
+  kind: modern_ebpf
+
+falco:
+  json_output: true
+  stdout_output:
+    enabled: true
+
+customRules:
+  portfolio-demo.yaml: |-
+    - rule: Portfolio Demo Shell
+      desc: Detection of a demonstration shell in a container
+      condition: >
+        evt.type in (execve, execveat) and
+        evt.dir=< and
+        container.id != host and
+        proc.name in (sh, bash, ash, dash) and
+        proc.cmdline contains "portfolio-falco-demo"
+      output: >
+        Portfolio demo shell detected
+        (container=%container.id command=%proc.cmdline)
+      priority: WARNING
+      tags: [portfolio, runtime-security]

@@ -1,0 +1,15 @@
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: vault-store
+  namespace: devsecops-portfolio
+spec:
+  provider:
+    vault:
+      server: "http://vault.vault-lab.svc.cluster.local:8200"
+      path: "secret"
+      version: "v2"
+      auth:
+        tokenSecretRef:
+          name: vault-eso-token
+          key: token
